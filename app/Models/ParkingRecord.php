@@ -39,4 +39,9 @@ class ParkingRecord extends Model
     {
         return $this->belongsTo(User::class, 'scanned_by');
     }
+
+    public function scanner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'scanned_by');
+    }
 }

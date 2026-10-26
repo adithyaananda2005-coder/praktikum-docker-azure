@@ -95,6 +95,41 @@ Sebelum melakukan instalasi, pastikan lingkungan server Anda memiliki [cite: 183
 
 ---
 
+## 🐳 Menjalankan dengan Docker (Disarankan)
+
+Aplikasi ini dilengkapi **Dockerfile multi-stage build** dan **`compose.yaml`**
+yang berisi 2 service: aplikasi (Nginx + PHP-FPM) dan database MySQL 8.4.
+
+```bash
+# 1. Siapkan environment (rahasia disimpan di .env, tidak di-commit)
+cp .env.example .env
+# Isi APP_KEY, DB_PASSWORD, MYSQL_ROOT_PASSWORD pada .env
+
+# 2. Build image & jalankan seluruh service
+docker compose up -d --build
+
+# 3. Isi data demo (opsional)
+docker compose exec app php artisan db:seed --force
+
+# 4. Cek status
+docker compose ps
+```
+
+| Service | Port publik | Jaringan | Volume | Healthcheck |
+|---------|-------------|----------|--------|-------------|
+| `app` (Laravel + Nginx + PHP-FPM) | `80` | `edge` + `backend` | `parkirek_app_storage` | `/up` |
+| `db` (MySQL 8.4) | **tidak ada** | `backend` (internal) | `parkirek_db_data` | `mysqladmin ping` |
+
+* Database tidak membuka port ke publik dan hanya dapat diakses oleh service aplikasi.
+* Data MySQL tersimpan di named volume sehingga tidak hilang saat container dihapus/ dijalankan ulang.
+* Kedua service memakai `restart: unless-stopped` dan aplikasi bergantung pada
+  `service_healthy` milik database.
+
+📖 Panduan lengkap (deploy ke Azure VM, NSG, backup, troubleshooting):
+**[`DEPLOYMENT.md`](DEPLOYMENT.md)**
+
+---
+
 ## 📖 Cara Penggunaan
 
 1.  **Login:** Masuk menggunakan akun Mahasiswa atau Satpam yang telah didaftarkan[cite: 111, 210].
